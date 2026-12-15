@@ -1,0 +1,7 @@
+# Built app and signing key (keep the key private)
+*.apk
+*.keystore
+*.jks
+# Scanned textbooks: large and copyrighted, keep them off GitHub
+Arni_Class_4/
+Borno_Class_1/
