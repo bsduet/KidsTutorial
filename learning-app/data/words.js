@@ -51,10 +51,10 @@ window.PHOTO_CREDITS = [
 },
 {
 "w": "আম",
-"title": "Ripe mangoes.jpg",
-"page": "https://commons.wikimedia.org/wiki/File:Ripe_mangoes.jpg",
-"artist": "Temmydolph",
-"license": "CC BY-SA 4.0"
+"title": "Mango and cross section edit.jpg",
+"page": "https://commons.wikimedia.org/wiki/File:Mango_and_cross_section_edit.jpg",
+"artist": "Fir0002",
+"license": "GFDL 1.2"
 },
 {
 "w": "আতা",
@@ -86,10 +86,10 @@ window.PHOTO_CREDITS = [
 },
 {
 "w": "আদা",
-"title": "Ginger root.jpg",
-"page": "https://commons.wikimedia.org/wiki/File:Ginger_root.jpg",
-"artist": "BogTar201213",
-"license": "CC BY-SA 4.0"
+"title": "Ingwer 2 (fcm).jpg",
+"page": "https://commons.wikimedia.org/wiki/File:Ingwer_2_(fcm).jpg",
+"artist": "Frank C. Müller, Baden-Baden",
+"license": "CC BY-SA 3.0"
 },
 {
 "w": "ডিম",
@@ -135,10 +135,10 @@ window.PHOTO_CREDITS = [
 },
 {
 "w": "মাথা",
-"title": "Smiling boy.jpg",
-"page": "https://commons.wikimedia.org/wiki/File:Smiling_boy.jpg",
-"artist": "Gustavo Veríssimo from Setúbal, Portugal",
-"license": "CC BY 2.0"
+"title": "-Profile of the Prince Imperial- MET DP212731.jpg",
+"page": "https://commons.wikimedia.org/wiki/File:-Profile_of_the_Prince_Imperial-_MET_DP212731.jpg",
+"artist": "Eugène Disdéri",
+"license": "CC0"
 },
 {
 "w": "কান",
@@ -184,10 +184,10 @@ window.PHOTO_CREDITS = [
 },
 {
 "w": "বই",
-"title": "Open book.jpg",
-"page": "https://commons.wikimedia.org/wiki/File:Open_book.jpg",
-"artist": "Gausanchennai",
-"license": "CC BY-SA 4.0"
+"title": "Stack of multicolored books on a table.jpg",
+"page": "https://commons.wikimedia.org/wiki/File:Stack_of_multicolored_books_on_a_table.jpg",
+"artist": "Alexander Grey",
+"license": "CC0"
 },
 {
 "w": "বালিশ",

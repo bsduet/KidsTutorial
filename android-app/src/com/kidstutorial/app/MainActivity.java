@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        String engine = null;
+        try { getPackageManager().getPackageInfo("com.google.android.tts", 0); engine = "com.google.android.tts"; } catch (Exception e) { }
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int status) {
@@ -85,7 +87,7 @@ public class MainActivity extends Activity {
                     });
                 }
             }
-        });
+        }, engine);
         if (saved != null) web.restoreState(saved);
         else web.loadUrl("file:///android_asset/www/index.html");
     }
@@ -222,14 +224,14 @@ public class MainActivity extends Activity {
         public boolean ttsAvailable() { return ttsReady; }
 
         @JavascriptInterface
-        public String speak(String text, String lang, float rate, float pitch, String id) {
+        public String speak(String text, String lang, float rate, float pitch, String id, boolean first) {
             if (!ttsReady) return "unavailable";
             int r = setLang(lang);
             if (r < TextToSpeech.LANG_AVAILABLE) return "unavailable";
             tts.setSpeechRate(rate);
             tts.setPitch(pitch);
             Bundle b = new Bundle();
-            int ok = tts.speak(text, TextToSpeech.QUEUE_FLUSH, b, id);
+            int ok = tts.speak(text, first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, b, id);
             return ok == TextToSpeech.SUCCESS ? "" : "failed";
         }
 

@@ -2,16 +2,16 @@
 /* ---------- data registry ---------- */
 const SUBJECTS = window.SUBJECTS || {};
 const KIDS = {
-  borno: { name: 'Borno', bn: 'বর্ণ', cls: 1, color: '#C2410C', soft: '#FFEDD5', ring: '#FB923C', bg: '#FFF7E8' },
-  arni: { name: 'Arni', bn: 'অর্নি', cls: 4, color: '#6D28D9', soft: '#EDE9FE', ring: '#8B5CF6', bg: '#F5F3FF' },
-  borsho: { name: 'Borsho', bn: 'বর্ষ', cls: 0, color: '#0369A1', soft: '#E0F2FE', ring: '#38BDF8', bg: '#F0F9FF' }
+  borno: { name: 'Borno', bn: 'বর্ণ', photo: 'data/kids/borno.jpg', cls: 1, color: '#C2410C', soft: '#FFEDD5', ring: '#FB923C', bg: '#FFF7E8' },
+  arni: { name: 'Arni', bn: 'অর্নি', photo: 'data/kids/arni.jpg', cls: 4, color: '#6D28D9', soft: '#EDE9FE', ring: '#8B5CF6', bg: '#F5F3FF' },
+  borsho: { name: 'Borsho', bn: 'বর্ষ', photo: 'data/kids/borsho.jpg', cls: 0, color: '#0369A1', soft: '#E0F2FE', ring: '#38BDF8', bg: '#F0F9FF' }
 };
 const WORDS = window.WORDS || [];
 const PKEY = 'funlearn.photos';
 let PHOTOS = {}; try { PHOTOS = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) {}
 function savePhotos() { try { localStorage.setItem(PKEY, JSON.stringify(PHOTOS)); } catch (e) {} }
 function wpic(i, size) {
-  const x = WORDS[i]; const src = PHOTOS[i] || (x.img ? 'data/img/' + x.img : '');
+  const x = WORDS[i]; const src = PHOTOS[i] || x.photo || (x.img ? 'data/img/' + x.img : '');
   if (src) return `<img src="${esc(src)}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:${Math.round(size / 5)}px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:block;margin:0 auto">`;
   return x.svg ? `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${x.svg}</svg>` : `<span aria-hidden="true" style="font-size:${Math.round(size * 0.82)}px;line-height:1">${esc(x.e)}</span>`;
 }
@@ -182,6 +182,7 @@ function addTime() {
 function minsToday(k) { return Math.floor((S.kids[k].days[today()] || 0) / 60); }
 setInterval(() => { if (V.kid && V.name !== 'timeup' && document.visibilityState === 'visible') { addTime(); if (S.limit && minsToday(V.kid) >= S.limit && ['round', 'kid', 'subject'].includes(V.name)) go({ name: 'timeup', kid: V.kid }); } }, 15000);
 
+function kidPic(x, s) { return x.photo ? `<img src="${x.photo}" alt="${esc(x.bn)}" width="${s}" height="${s}" style="width:${s}px;height:${s}px;flex:none;border-radius:50%;object-fit:cover;border:3px solid ${x.ring};background:${x.soft}">` : I.person(x.color, x.soft); }
 function subjectsFor(k) { return Object.keys(SUBJECTS).filter((s) => SUBJECTS[s].cls === KIDS[k].cls); }
 function chState(k, sk, ch) { const key = sk + '.' + ch; const c = S.kids[k].ch; return c[key] || (c[key] = { seen: {}, best: null, tries: 0 }); }
 function chProgress(k, sk, ch) { const qs = chapterQs(sk, ch); const st = chState(k, sk, ch); return { done: qs.filter((q) => q.id in st.seen).length, total: qs.length }; }
@@ -193,7 +194,7 @@ R.home = () => `
     <h1>কে পড়বে আজ?</h1><p class="muted">Who is learning today? Tap your picture.</p></div>
   ${Object.keys(KIDS).map((k) => { const x = KIDS[k]; return `
     <button class="kid" data-go="kid" data-kid="${k}" style="border-color:${x.ring};box-shadow:0 6px 0 ${x.soft}">
-      ${I.person(x.color, x.soft)}<span class="grow"><b>${x.bn} · ${x.name}</b><span style="color:${x.color};font-weight:700;font-size:18px">${x.cls ? 'Class ' + x.cls : 'প্রথম শব্দ'} · ${I.star(18)} ${S.kids[k].stars}</span></span>
+      ${kidPic(x, 76)}<span class="grow"><b>${x.bn} · ${x.name}</b><span style="color:${x.color};font-weight:700;font-size:18px">${x.cls ? 'Class ' + x.cls : 'প্রথম শব্দ'} · ${I.star(18)} ${S.kids[k].stars}</span></span>
     </button>`; }).join('')}
   <div class="grow"></div>
   <button class="btn alt" data-go="pin">${I.lock} বাবা-মা · Parents</button>`;
@@ -207,7 +208,7 @@ R.kid = () => {
   const wrongN = Object.values(st.wrong).filter((n) => n > 0).length;
   return `
   <div class="top"><button class="round" data-go="home" aria-label="Back">${I.back(k.color)}</button>
-    <div class="grow"><h2>হ্যালো, ${k.bn}!</h2><span class="muted small">Class ${k.cls} · ${bnNum(streak)} দিনের ধারা</span></div>
+    ${kidPic(k, 52)}<div class="grow"><h2>হ্যালো, ${k.bn}!</h2><span class="muted small">Class ${k.cls} · ${bnNum(streak)} দিনের ধারা</span></div>
     <span class="pill">${I.star(20)} ${st.stars}</span></div>
   ${nextSub ? `<button class="tile" data-go="chapter" data-sub="${nextSub}" data-ch="0" style="background:${k.color};min-height:0;flex-direction:row;align-items:center;gap:14px">
     ${I.owl(60)}<span class="grow"><span class="small" style="opacity:.9">আজকের পড়া · Today</span><b style="display:block">${esc(SUBJECTS[nextSub].bn)}: ${esc(SUBJECTS[nextSub].chapters[0].title)}</b></span></button>` : ''}
@@ -227,7 +228,7 @@ R.tiny = () => {
     <span style="font-size:52px;line-height:1">${pic}</span><span class="grow"><b style="font-size:28px;display:block">${title}</b><span style="opacity:.92">${sub}</span></span></button>`;
   return `
   <div class="top"><button class="round" data-go="home" aria-label="Back">${I.back(k.color)}</button>
-    <div class="grow"><h2>হ্যালো, ${k.bn}!</h2><span class="muted small">${bnNum(learned)}/${bnNum(WORDS.length)}টি শব্দ বলতে পেরেছে</span></div>
+    ${kidPic(k, 52)}<div class="grow"><h2>হ্যালো, ${k.bn}!</h2><span class="muted small">${bnNum(learned)}/${bnNum(WORDS.length)}টি শব্দ বলতে পেরেছে</span></div>
     <span class="pill">${I.star(20)} ${st.stars}</span></div>
   ${card('tinyLearn', '#0369A1', '#075985', 'দেখি ও শুনি', 'ছবিতে চাপ দিলে নাম শোনাবে', wpic(0, 60))}
   ${card('tinySay', '#15803D', '#14532D', 'বলি', 'ছবি দেখে নাম বলো, মাইক শুনবে', I.mic)}
@@ -489,7 +490,13 @@ R.parent = () => {
     ${V.msg ? `<p class="small" style="color:#166534;font-weight:700">${esc(V.msg)}</p>` : ''}
     <button class="btn alt" data-resettime>আজকের সময় আবার শুরু করুন (${KIDS[k].bn})</button>
   </div>
-  <p class="note">অগ্রগতি এই অ্যাকাউন্টে সেভ থাকে। কোনো বিজ্ঞাপন নেই।</p>
+  ${window.KT && KT.online() ? `<div class="card col" style="gap:8px"><b>অনলাইন · Firebase</b>
+    ${KT.user() ? `<span class="small">এই ফোনে যুক্ত: <b>${esc(KT.user().email || '')}</b>। অগ্রগতি অনলাইনে সেভ হচ্ছে, অ্যাডমিন প্যানেল থেকেও দেখা যাবে।</span><button class="btn alt" data-ktsignout>এই ফোন থেকে লগআউট</button>`
+      : `<span class="small muted">বাবা-মা একবার Google দিয়ে লগইন করলে বাচ্চাদের অগ্রগতি অনলাইনে সেভ হবে, ফোন বদলালেও হারাবে না।</span><button class="btn alt" data-ktsignin>Google দিয়ে যুক্ত করুন</button>`}
+    ${V.ktErr ? `<p class="small" style="color:#B91C1C">${esc(V.ktErr)}</p>` : ''}
+    <a class="btn main" href="admin.html" style="text-decoration:none;color:#1E293B;font-size:17px;line-height:1.25;padding:10px 16px;text-align:center;display:flex;align-items:center;justify-content:center">✏️ অ্যাডমিন প্যানেল · প্রশ্ন ও পড়া এডিট</a>
+  </div>` : ''}
+  <p class="note">${window.KT && KT.user() ? 'অগ্রগতি এই ফোনে এবং অনলাইনে সেভ থাকে।' : 'অগ্রগতি এই ফোনের ব্রাউজারে সেভ থাকে।'} কোনো বিজ্ঞাপন নেই।</p>
   ${window.PHOTO_CREDITS ? `<details class="card small"><summary style="font-weight:700;cursor:pointer">ছবির কৃতজ্ঞতা · Photo credits</summary><div class="col" style="gap:4px;margin-top:8px">${window.PHOTO_CREDITS.map((c) => `<span>${esc(c.w)}: <a href="${esc(c.page)}" style="color:#1D4ED8">${esc(c.title)}</a>, ${esc(c.artist)}, ${esc(c.license)}</span>`).join('')}</div></details>` : ''}`;
 };
 
@@ -550,6 +557,8 @@ app.addEventListener('click', (e) => {
   if (d.sayword != null) return say(WORDS[+d.sayword].w, 'bn', { rate: 0.8 });
   if (d.saywordhint != null) return say('এটা ' + WORDS[+d.saywordhint].w + '। বলো তো, ' + WORDS[+d.saywordhint].w, 'bn', { rate: 0.8 });
   if (d.learn != null) { const n = (V.i || 0) + +d.learn; if (n >= WORDS.length) return go({ name: 'kid', kid: V.kid }); V.i = Math.max(0, n); render(); return say(WORDS[V.i].w, 'bn', { rate: 0.8 }); }
+  if ('ktsignin' in d) { V.ktErr = ''; KT.signIn().catch((e) => { V.ktErr = 'লগইন হয়নি: ' + ((e && e.code) || 'আবার চেষ্টা করুন'); render(); }); return; }
+  if ('ktsignout' in d) { KT.signOut(); return; }
   if ('parentok' in d) { stopDict(); return tinyCheck(V.draft || '', true); }
   if ('retry' in d) { V.answered = null; V.results.pop(); V.draft = ''; return render(); }
   if ('tnext' in d) return tinyNext();

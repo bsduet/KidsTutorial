@@ -7,17 +7,57 @@
   var waits = {}, n = 0;
   function err(code) { var e = new Error(code); e.code = code; return e; }
 
+  function chunks(text, max) {
+    var parts = String(text).split(/(?<=[\u0964!?;\n]|[.,:](?=\s))\s*/), out = [], cur = '';
+    parts.forEach(function (p) {
+      if (p.length > max && cur) { out.push(cur); cur = ''; }
+      while (p.length > max) { var cut = p.lastIndexOf(' ', max); if (cut < 20) cut = max; out.push(p.slice(0, cut)); p = p.slice(cut).trim(); }
+      if ((cur + ' ' + p).trim().length > max) { if (cur) out.push(cur); cur = p; } else cur = (cur + ' ' + p).trim();
+    });
+    if (cur) out.push(cur);
+    return out.filter(function (x) { return x.trim(); });
+  }
+  var gen = 0, audio = null;
+  function stopAll() { gen++; try { A.stopSpeaking(); } catch (e) {} if (audio) { try { audio.pause(); } catch (e) {} audio = null; } }
+  /* phone voice first (Google TTS engine preferred); if the phone has no voice for the language,
+     Google's online voice as audio files, split into short pieces */
+  function speakNative(list, lang, o) {
+    return new Promise(function (res, rej) {
+      var last = null;
+      for (var i = 0; i < list.length; i++) {
+        var id = 'u' + (++n);
+        var r = A.speak(list[i], lang, +o.rate || 0.9, PITCH[o.voice] || 1.0, id, i === 0);
+        if (r) { if (i === 0) return rej(err(r)); break; }
+        last = id;
+      }
+      waits[last] = function (e) { if (e) rej(err(e)); else res(); };
+    });
+  }
+  function speakOnline(list, lang, o, my) {
+    return new Promise(function (res, rej) {
+      var i = 0;
+      function next() {
+        if (my !== gen || i >= list.length) return res();
+        var a = audio = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + lang + '&q=' + encodeURIComponent(list[i++]));
+        a.playbackRate = Math.max(0.6, Math.min(1.2, (+o.rate || 0.9) + 0.1));
+        a.onended = next;
+        a.onerror = function () { if (i === 1) rej(err('unavailable')); else next(); };
+        a.play().catch(function () { rej(err('unavailable')); });
+      }
+      next();
+    });
+  }
   var tts = {
     speak: function (text, o) {
-      o = o || {};
-      var id = 'u' + (++n);
-      return new Promise(function (res, rej) {
-        var r = A.speak(String(text), o.language === 'en' ? 'en' : 'bn', +o.rate || 0.9, PITCH[o.voice] || 1.0, id);
-        if (r) { rej(err(r)); return; }
-        waits[id] = function (e) { if (e) rej(err(e)); else res(); };
+      o = o || {}; stopAll(); var my = gen, lang = o.language === 'en' ? 'en' : 'bn';
+      var list = chunks(text, 180);
+      if (!list.length) return Promise.resolve();
+      return speakNative(list, lang, o).catch(function (e) {
+        if (e && e.code === 'unavailable' && my === gen) return speakOnline(list, lang, o, my);
+        throw e;
       });
     },
-    stop: function () { A.stopSpeaking(); return Promise.resolve(); }
+    stop: function () { stopAll(); return Promise.resolve(); }
   };
 
   var cbs = { partial: [], final: [], state: [] }, starting = null, state = 'idle';
