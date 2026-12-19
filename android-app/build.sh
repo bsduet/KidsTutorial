@@ -8,14 +8,8 @@ rm -rf "$OUT"; mkdir -p "$OUT/assets/www/fonts" "$OUT/gen" "$OUT/classes" "$OUT/
 cp -r "$HERE/../learning-app/." "$OUT/assets/www/"
 cp "$HERE/fonts/"* "$OUT/assets/www/fonts/"
 cp "$HERE/bridge.js" "$OUT/assets/www/bridge.js"
-python3 -I - "$OUT/assets/www/index.html" <<'P'
-import sys,re
-p=sys.argv[1]; s=open(p,encoding='utf8').read()
-s=re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com[^>]*>','<link rel="stylesheet" href="fonts/fonts.css">',s)
-s=s.replace('<script src="app.js">','<script src="bridge.js"></script>\n<script src="app.js">')
-s=s.replace("<title>Borno and Arni's learning app</title>","<title>KidsTutorial</title>")
-open(p,'w',encoding='utf8').write(s)
-P
+cp "$HERE/firebase-config.js" "$OUT/assets/www/firebase-config.js"
+python3 -I "$HERE/android-patch.py" "$OUT/assets/www"
 aapt package -f -m -J "$OUT/gen" -M "$HERE/AndroidManifest.xml" -S "$HERE/res" -I "$JAR"
 javac -nowarn -source 8 -target 8 -bootclasspath "$JAR" -classpath "$JAR" -d "$OUT/classes" $(find "$HERE/src" "$OUT/gen" -name '*.java') 2>&1 | grep -v "warning" || true
 dalvik-exchange --dex --output="$OUT/dex/classes.dex" "$OUT/classes"

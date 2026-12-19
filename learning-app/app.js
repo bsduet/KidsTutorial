@@ -11,7 +11,7 @@ const PKEY = 'funlearn.photos';
 let PHOTOS = {}; try { PHOTOS = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch (e) {}
 function savePhotos() { try { localStorage.setItem(PKEY, JSON.stringify(PHOTOS)); } catch (e) {} }
 function wpic(i, size) {
-  const x = WORDS[i]; const src = PHOTOS[i] || x.photo || (x.img ? 'data/img/' + x.img : '');
+  const x = WORDS[i]; const src = PHOTOS[i] || x.photo || (x.img ? 'data/img/' + x.img + '?v=2' : '');
   if (src) return `<img src="${esc(src)}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:${Math.round(size / 5)}px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:block;margin:0 auto">`;
   return x.svg ? `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${x.svg}</svg>` : `<span aria-hidden="true" style="font-size:${Math.round(size * 0.82)}px;line-height:1">${esc(x.e)}</span>`;
 }
